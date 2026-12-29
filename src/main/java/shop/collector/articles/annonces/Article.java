@@ -94,6 +94,17 @@ public class Article {
         this.modifieLe = Instant.now();
     }
 
+    /** US9 : change le prix et rend l'ancien, pour l'événement article.prix-modifie. */
+    public BigDecimal changerPrix(BigDecimal nouveauPrix) {
+        if (nouveauPrix == null || nouveauPrix.signum() <= 0) {
+            throw new IllegalArgumentException("Le prix doit être strictement positif");
+        }
+        BigDecimal ancien = this.prix;
+        this.prix = nouveauPrix;
+        this.modifieLe = Instant.now();
+        return ancien;
+    }
+
     public boolean appartientA(String compteId) {
         return vendeurId.equals(compteId);
     }
