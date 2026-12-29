@@ -80,6 +80,20 @@ public class Article {
         this.modifieLe = this.soumisLe;
     }
 
+    /** Résultat positif du contrôle automatique. */
+    public void publier() {
+        this.statut = Statut.PUBLIE;
+        this.motifRejet = null;
+        this.modifieLe = Instant.now();
+    }
+
+    /** Résultat négatif du contrôle automatique : le motif est affiché au vendeur. */
+    public void rejeter(String motif) {
+        this.statut = Statut.REJETE;
+        this.motifRejet = motif.length() > 500 ? motif.substring(0, 500) : motif;
+        this.modifieLe = Instant.now();
+    }
+
     public boolean appartientA(String compteId) {
         return vendeurId.equals(compteId);
     }
