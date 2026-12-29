@@ -20,6 +20,10 @@ public final class EcouteKafka {
     }
 
     public static Optional<String> attendre(EmbeddedKafkaBroker broker, String topic, String cle) {
+        return attendre(broker, topic, cle, 15);
+    }
+
+    public static Optional<String> attendre(EmbeddedKafkaBroker broker, String topic, String cle, int secondes) {
         Map<String, Object> config = Map.of(
             ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, broker.getBrokersAsString(),
             ConsumerConfig.GROUP_ID_CONFIG, "test-" + UUID.randomUUID(),
@@ -28,7 +32,7 @@ public final class EcouteKafka {
             ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         try (KafkaConsumer<String, String> consommateur = new KafkaConsumer<>(config)) {
             consommateur.subscribe(List.of(topic));
-            Instant limite = Instant.now().plusSeconds(15);
+            Instant limite = Instant.now().plusSeconds(secondes);
             while (Instant.now().isBefore(limite)) {
                 for (ConsumerRecord<String, String> message : consommateur.poll(Duration.ofMillis(500))) {
                     if (cle.equals(message.key())) {
