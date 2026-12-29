@@ -19,6 +19,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,6 +38,9 @@ public class ArticleController {
         @NotNull @DecimalMin(value = "0.01") @Digits(integer = 8, fraction = 2) BigDecimal prix,
         @NotNull @DecimalMin(value = "0.00") @Digits(integer = 8, fraction = 2) BigDecimal fraisPort,
         @NotEmpty @Size(max = 10) List<@NotBlank @Size(max = 500) @Pattern(regexp = "^https://.+") String> photos) {
+    }
+
+    public record NouveauPrix(@NotNull @DecimalMin(value = "0.01") @Digits(integer = 8, fraction = 2) BigDecimal prix) {
     }
 
     public record ArticleVue(UUID id, UUID categorieId, String titre, String description, BigDecimal prix,
@@ -58,6 +63,12 @@ public class ArticleController {
         Article article = service.soumettre(jeton.getSubject(), a.categorieId(), a.titre(), a.description(),
             a.prix(), a.fraisPort(), a.photos());
         return ResponseEntity.created(URI.create("/api/articles/" + article.getId())).body(ArticleVue.de(article));
+    }
+
+    @PatchMapping("/{id}/prix")
+    public ArticleVue changerPrix(@AuthenticationPrincipal Jwt jeton, @PathVariable UUID id,
+                                  @Valid @RequestBody NouveauPrix demande) {
+        return ArticleVue.de(service.changerPrix(jeton.getSubject(), id, demande.prix()));
     }
 
     @GetMapping("/mes-articles")
