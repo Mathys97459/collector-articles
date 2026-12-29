@@ -17,6 +17,7 @@ public class SecuriteConfig {
     SecurityFilterChain filtreSecurite(HttpSecurity http) throws Exception {
         return SecuriteCollector.construire(http, regles -> regles
             .requestMatchers(HttpMethod.GET, "/api/categories").permitAll()
-            .requestMatchers(HttpMethod.POST, "/api/categories").hasRole(RolesKeycloak.ADMIN));
+            .requestMatchers(HttpMethod.POST, "/api/categories").hasRole(RolesKeycloak.ADMIN)
+            .requestMatchers("/api/articles/**").hasRole(RolesKeycloak.VENDEUR));
     }
 }
